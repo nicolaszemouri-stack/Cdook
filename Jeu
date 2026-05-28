@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qui Veut Gagner des Millions – QCM CDO</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFD700;
+    --gold2: #FFA500;
+    --dark: #050a1a;
+    --blue: #0a1535;
+    --blue2: #0d2060;
+    --accent: #1a3a8a;
+    --white: #f0e6c0;
+    --correct: #00e676;
+    --wrong: #ff1744;
+    --highlight: #3d6aff;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--dark);
+    font-family: 'Rajdhani', sans-serif;
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* STARFIELD */
+  #stars { position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+  .star { position:absolute; border-radius:50%; background:#fff; animation: twinkle 3s infinite alternate; }
+  @keyframes twinkle { from{opacity:0.2;} to{opacity:1;} }
+
+  /* BACKGROUND GLOW */
+  .bg-glow {
+    position: fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:700px; height:700px; border-radius:50%;
+    background: radial-gradient(circle, rgba(26,58,138,0.35) 0%, transparent 70%);
+    z-index:0; pointer-events:none; animation: pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:translate(-50%,-50%) scale(1);} 50%{transform:translate(-50%,-50%) scale(1.15);} }
+
+  /* SCREENS */
+  .screen { position:relative; z-index:2; display:none; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
+  .screen.active { display:flex; }
+
+  /* INTRO */
+  #intro { text-align:center; }
+  .logo-title {
+    font-family:'Cinzel',serif; font-size:clamp(2rem,6vw,4rem); font-weight:900;
+    background: linear-gradient(135deg, #ffe066, #ffd700, #ffb300, #ffd700, #ffe066);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    text-shadow:none; letter-spacing:2px; margin-bottom:8px;
+    animation: shimmer 3s linear infinite; background-size:200%;
+  }
+  @keyframes shimmer { 0%{background-position:0%} 100%{background-position:200%} }
+  .logo-sub { font-size:1.3rem; color:#aac4ff; letter-spacing:6px; text-transform:uppercase; margin-bottom:10px; }
+  .logo-badge {
+    display:inline-block; background:linear-gradient(135deg,#1a3a8a,#0d2060);
+    border:2px solid var(--gold); border-radius:12px; padding:8px 28px;
+    font-size:1rem; color:var(--gold); letter-spacing:3px; margin-bottom:40px;
+  }
+  .circle-deco {
+    width:220px; height:220px; border-radius:50%;
+    border:4px solid var(--gold); margin:0 auto 40px;
+    display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle,#1a3a8a 0%,#050a1a 70%);
+    box-shadow:0 0 60px rgba(255,215,0,0.3), inset 0 0 40px rgba(26,58,138,0.5);
+    animation:rotate-border 8s linear infinite;
+    position:relative;
+  }
+  @keyframes rotate-border { 0%{box-shadow:0 0 60px rgba(255,215,0,0.3),inset 0 0 40px rgba(26,58,138,0.5), 0 0 0 0 gold;} 50%{box-shadow:0 0 80px rgba(255,215,0,0.6),inset 0 0 60px rgba(26,58,138,0.7), 0 0 0 0 gold;} 100%{box-shadow:0 0 60px rgba(255,215,0,0.3),inset 0 0 40px rgba(26,58,138,0.5), 0 0 0 0 gold;} }
+  .circle-amount { font-family:'Cinzel',serif; font-size:2.2rem; color:var(--gold); font-weight:900; }
+  .circle-label { font-size:0.8rem; color:#aac4ff; letter-spacing:2px; }
+
+  .btn-start {
+    background:linear-gradient(135deg, #ffd700, #ff8c00);
+    color:#050a1a; font-family:'Cinzel',serif; font-size:1.3rem; font-weight:900;
+    border:none; padding:18px 60px; border-radius:50px; cursor:pointer;
+    letter-spacing:2px; text-transform:uppercase;
+    box-shadow:0 0 30px rgba(255,215,0,0.5), 0 4px 15px rgba(0,0,0,0.4);
+    transition:all 0.2s; position:relative; overflow:hidden;
+  }
+  .btn-start:hover { transform:scale(1.06); box-shadow:0 0 50px rgba(255,215,0,0.7),0 4px 20px rgba(0,0,0,0.5); }
+  .btn-start:active { transform:scale(0.97); }
+
+  /* GAME SCREEN */
+  #game { flex-direction:column; justify-content:flex-start; padding:10px 15px 20px; max-width:900px; margin:0 auto; width:100%; }
+
+  .top-bar { display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:12px; }
+  .question-counter { font-size:1rem; color:#aac4ff; letter-spacing:2px; text-transform:uppercase; }
+  .current-amount { font-family:'Cinzel',serif; font-size:1.4rem; color:var(--gold); }
+
+  .question-box {
+    background:linear-gradient(135deg,rgba(13,32,96,0.9),rgba(5,10,26,0.95));
+    border:2px solid rgba(255,215,0,0.5); border-radius:16px;
+    padding:24px 28px; margin-bottom:20px; width:100%; text-align:center;
+    box-shadow:0 0 30px rgba(26,58,138,0.4); position:relative; overflow:hidden;
+  }
+  .question-box::before {
+    content:''; position:absolute; top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  }
+  .question-text { font-size:clamp(1rem,2.5vw,1.35rem); line-height:1.5; color:#f0e6c0; font-weight:600; }
+
+  /* JOKERS */
+  .jokers-bar { display:flex; gap:12px; justify-content:center; margin-bottom:16px; }
+  .joker-btn {
+    background:linear-gradient(135deg,#1a3a8a,#0a1535); border:2px solid var(--gold);
+    color:var(--gold); border-radius:50%; width:52px; height:52px; font-size:1.4rem;
+    cursor:pointer; transition:all 0.2s; position:relative;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 0 15px rgba(255,215,0,0.2);
+  }
+  .joker-btn:hover:not(:disabled) { transform:scale(1.1); box-shadow:0 0 25px rgba(255,215,0,0.5); }
+  .joker-btn:disabled { opacity:0.3; cursor:not-allowed; filter:grayscale(1); }
+  .joker-label { font-size:0.55rem; position:absolute; bottom:-16px; left:50%; transform:translateX(-50%); white-space:nowrap; color:#aac4ff; letter-spacing:1px; }
+
+  /* ANSWERS */
+  .answers-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%; }
+  @media(max-width:500px){ .answers-grid{grid-template-columns:1fr;} }
+
+  .answer-btn {
+    background:linear-gradient(135deg,rgba(13,32,96,0.85),rgba(5,10,26,0.9));
+    border:2px solid rgba(61,106,255,0.6); border-radius:12px;
+    padding:14px 18px; color:var(--white); font-family:'Rajdhani',sans-serif;
+    font-size:1.05rem; font-weight:600; cursor:pointer; text-align:left;
+    transition:all 0.18s; display:flex; align-items:center; gap:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.3);
+  }
+  .answer-btn .letter {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:32px; height:32px; border-radius:50%; border:2px solid var(--gold);
+    color:var(--gold); font-family:'Cinzel',serif; font-size:0.9rem; flex-shrink:0;
+    font-weight:700;
+  }
+  .answer-btn:hover:not(:disabled) {
+    border-color:var(--gold); background:linear-gradient(135deg,rgba(26,58,138,0.9),rgba(13,32,96,0.95));
+    box-shadow:0 0 20px rgba(255,215,0,0.3); transform:translateY(-2px);
+  }
+  .answer-btn.selected { border-color:#fff176; background:linear-gradient(135deg,rgba(50,80,160,0.9),rgba(26,58,138,0.95)); box-shadow:0 0 25px rgba(255,215,0,0.4); }
+  .answer-btn.correct { border-color:var(--correct); background:linear-gradient(135deg,rgba(0,100,50,0.8),rgba(0,60,30,0.9)); color:var(--correct); box-shadow:0 0 25px rgba(0,230,118,0.4); }
+  .answer-btn.wrong { border-color:var(--wrong); background:linear-gradient(135deg,rgba(150,0,30,0.8),rgba(80,0,15,0.9)); color:var(--wrong); box-shadow:0 0 25px rgba(255,23,68,0.4); }
+  .answer-btn.hidden { opacity:0.15; pointer-events:none; }
+  .answer-btn:disabled { cursor:default; }
+
+  .confirm-area { margin-top:16px; text-align:center; min-height:50px; }
+  .btn-confirm {
+    background:linear-gradient(135deg,#ffd700,#ff8c00); color:#050a1a;
+    font-family:'Cinzel',serif; font-size:1rem; font-weight:900;
+    border:none; padding:12px 40px; border-radius:50px; cursor:pointer;
+    letter-spacing:2px; text-transform:uppercase;
+    box-shadow:0 0 20px rgba(255,215,0,0.4); transition:all 0.2s;
+    display:none;
+  }
+  .btn-confirm:hover { transform:scale(1.05); }
+
+  /* MONEY LADDER */
+  .money-ladder { position:fixed; right:8px; top:50%; transform:translateY(-50%); z-index:10; }
+  .ladder-item {
+    font-size:0.68rem; color:#aac4ff; padding:2px 8px; text-align:right;
+    transition:all 0.3s; border-right:2px solid transparent; line-height:1.5;
+  }
+  .ladder-item.current { color:var(--gold); font-weight:700; border-right-color:var(--gold); font-size:0.78rem; }
+  .ladder-item.passed { color:#4caf50; }
+  .ladder-item.milestone { color:#ffd700; }
+  @media(max-width:700px){ .money-ladder{display:none;} }
+
+  /* FEEDBACK OVERLAY */
+  .feedback-overlay {
+    position:fixed; inset:0; z-index:100; display:flex;
+    align-items:center; justify-content:center; pointer-events:none;
+  }
+  .feedback-msg {
+    font-family:'Cinzel',serif; font-size:clamp(2rem,8vw,4rem); font-weight:900;
+    text-align:center; opacity:0; transform:scale(0.5);
+    transition:all 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+    text-shadow:0 0 40px currentColor;
+  }
+  .feedback-msg.show { opacity:1; transform:scale(1); }
+  .feedback-msg.correct-fb { color:var(--correct); }
+  .feedback-msg.wrong-fb { color:var(--wrong); }
+
+  /* END SCREEN */
+  #end { text-align:center; }
+  .end-amount { font-family:'Cinzel',serif; font-size:clamp(2.5rem,8vw,5rem); color:var(--gold); font-weight:900; margin:20px 0; text-shadow:0 0 40px rgba(255,215,0,0.6); animation:pulse 2s ease-in-out infinite; }
+  .end-message { font-size:1.3rem; color:#aac4ff; margin-bottom:30px; }
+  .end-detail { font-size:1rem; color:#7090c0; margin-bottom:40px; }
+  .btn-restart { background:linear-gradient(135deg,#1a3a8a,#0d2060); color:var(--gold); font-family:'Cinzel',serif; font-size:1rem; font-weight:700; border:2px solid var(--gold); padding:14px 40px; border-radius:50px; cursor:pointer; letter-spacing:2px; transition:all 0.2s; }
+  .btn-restart:hover { background:linear-gradient(135deg,#2a4a9a,#1a3070); box-shadow:0 0 30px rgba(255,215,0,0.3); transform:scale(1.05); }
+
+  /* ANIMATIONS */
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(30px);} to{opacity:1;transform:translateY(0);} }
+  .fade-in { animation:fadeInUp 0.5s ease forwards; }
+
+  /* TIMER BAR */
+  .timer-bar-wrap { width:100%; height:5px; background:rgba(255,255,255,0.1); border-radius:3px; margin-bottom:14px; overflow:hidden; }
+  .timer-bar { height:100%; border-radius:3px; background:linear-gradient(90deg,#ffd700,#ff8c00); transition:width 0.1s linear; }
+
+  /* CHECKBOX questions */
+  .checkbox-hint { font-size:0.8rem; color:#ffb74d; text-align:center; margin-bottom:8px; letter-spacing:1px; }
+  .answers-grid.multi { grid-template-columns:1fr; }
+  .answer-btn.selected-multi { border-color:#fff176 !important; background:linear-gradient(135deg,rgba(50,80,160,0.9),rgba(26,58,138,0.95)) !important; }
+
+  /* SOUND VISUALIZER */
+  .sound-viz { position:fixed; bottom:15px; left:50%; transform:translateX(-50%); display:flex; gap:3px; align-items:flex-end; z-index:5; }
+  .bar { width:4px; background:rgba(255,215,0,0.4); border-radius:2px; animation:bounce 0.8s ease infinite alternate; }
+  .bar:nth-child(2n){animation-delay:0.15s;}
+  .bar:nth-child(3n){animation-delay:0.3s;}
+  .bar:nth-child(4n){animation-delay:0.45s;}
+  @keyframes bounce { from{height:4px;} to{height:20px;} }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+<div class="bg-glow"></div>
+
+<!-- FEEDBACK OVERLAY -->
+<div class="feedback-overlay">
+  <div class="feedback-msg" id="feedbackMsg"></div>
+</div>
+
+<!-- SOUND VISUALIZER -->
+<div class="sound-viz" id="soundViz">
+  <div class="bar" style="height:8px"></div>
+  <div class="bar" style="height:14px"></div>
+  <div class="bar" style="height:6px"></div>
+  <div class="bar" style="height:18px"></div>
+  <div class="bar" style="height:10px"></div>
+  <div class="bar" style="height:16px"></div>
+  <div class="bar" style="height:7px"></div>
+  <div class="bar" style="height:12px"></div>
+</div>
+
+<!-- INTRO SCREEN -->
+<div id="intro" class="screen active">
+  <div class="logo-title">QUI VEUT GAGNER</div>
+  <div class="logo-title" style="font-size:clamp(1.5rem,4vw,2.8rem);">DES MILLIONS ?</div>
+  <div class="logo-sub">QCM – La CDO</div>
+  <div class="logo-badge">FORMATION POLICE JUDICIAIRE</div>
+  <div class="circle-deco">
+    <div>
+      <div class="circle-amount">1 000 000 €</div>
+      <div class="circle-label">GRAND PRIX</div>
+    </div>
+  </div>
+  <button class="btn-start" onclick="startGame()">▶ JOUER</button>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game" class="screen">
+  <div class="top-bar">
+    <div class="question-counter" id="questionCounter">Question 1 / 33</div>
+    <div class="current-amount" id="currentAmount">0 €</div>
+  </div>
+
+  <div class="timer-bar-wrap"><div class="timer-bar" id="timerBar"></div></div>
+
+  <div class="jokers-bar">
+    <button class="joker-btn" id="joker5050" onclick="use5050()" title="50/50">
+      50:50
+      <span class="joker-label">50/50</span>
+    </button>
+    <button class="joker-btn" id="jokerPhone" onclick="usePhone()" title="Appel ami">
+      📞
+      <span class="joker-label">Ami</span>
+    </button>
+    <button class="joker-btn" id="jokerAudience" onclick="useAudience()" title="Vote public">
+      👥
+      <span class="joker-label">Public</span>
+    </button>
+  </div>
+
+  <div class="question-box">
+    <div class="question-text" id="questionText"></div>
+  </div>
+
+  <div class="checkbox-hint" id="checkboxHint" style="display:none;">☑ Cochez toutes les bonnes réponses, puis validez</div>
+
+  <div class="answers-grid" id="answersGrid"></div>
+
+  <div class="confirm-area">
+    <button class="btn-confirm" id="btnConfirm" onclick="confirmAnswer()">VALIDER MA RÉPONSE</button>
+  </div>
+</div>
+
+<!-- MONEY LADDER -->
+<div class="money-ladder" id="moneyLadder"></div>
+
+<!-- END SCREEN -->
+<div id="end" class="screen">
+  <div style="font-family:'Cinzel',serif;font-size:1.6rem;color:#aac4ff;margin-bottom:10px;">BRAVO !</div>
+  <div class="end-amount" id="endAmount">0 €</div>
+  <div class="end-message" id="endMessage"></div>
+  <div class="end-detail" id="endDetail"></div>
+  <button class="btn-restart" onclick="restartGame()">↺ REJOUER</button>
+</div>
+
+<script>
+// ===================== AUDIO ENGINE =====================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let ctx;
+let bgNodes = [];
+
+function getCtx(){
+  if(!ctx) ctx = new AudioCtx();
+  return ctx;
+}
+
+function playTone(freq, type, dur, vol=0.3, delay=0){
+  const c = getCtx();
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.connect(g); g.connect(c.destination);
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0,c.currentTime+delay);
+  g.gain.linearRampToValueAtTime(vol,c.currentTime+delay+0.05);
+  g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+delay+dur);
+  o.start(c.currentTime+delay);
+  o.stop(c.currentTime+delay+dur+0.1);
+}
+
+function playCorrect(){
+  playTone(523,  'sine', 0.15, 0.4, 0);
+  playTone(659,  'sine', 0.15, 0.4, 0.12);
+  playTone(784,  'sine', 0.15, 0.4, 0.24);
+  playTone(1047, 'sine', 0.5,  0.5, 0.36);
+}
+
+function playWrong(){
+  playTone(300, 'sawtooth', 0.4, 0.4, 0);
+  playTone(200, 'sawtooth', 0.4, 0.4, 0.2);
+  playTone(150, 'sawtooth', 0.6, 0.4, 0.4);
+}
+
+function playSuspense(){
+  const notes = [220,247,262,247,220,196,220,247];
+  notes.forEach((f,i)=> playTone(f,'sine',0.3,0.25,i*0.28));
+}
+
+function playMilestone(){
+  [392,494,587,659,784,1047].forEach((f,i)=>playTone(f,'sine',0.4,0.5,i*0.15));
+}
+
+function startBGMusic(){
+  stopBGMusic();
+  const c = getCtx();
+  // Low drone
+  const drone = c.createOscillator();
+  const droneGain = c.createGain();
+  drone.connect(droneGain); droneGain.connect(c.destination);
+  drone.type='sine'; drone.frequency.value=55;
+  droneGain.gain.setValueAtTime(0.07, c.currentTime);
+  drone.start(); bgNodes.push(drone);
+
+  const drone2 = c.createOscillator();
+  const dg2 = c.createGain();
+  drone2.connect(dg2); dg2.connect(c.destination);
+  drone2.type='triangle'; drone2.frequency.value=82.5;
+  dg2.gain.setValueAtTime(0.04,c.currentTime);
+  drone2.start(); bgNodes.push(drone2);
+}
+
+function stopBGMusic(){
+  bgNodes.forEach(n=>{ try{n.stop();}catch(e){} });
+  bgNodes=[];
+}
+
+// ===================== QUESTIONS DATA =====================
+const questions = [
+  {
+    q:"L'association de malfaiteurs est une circonstance aggravante ?",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[1],
+    explanation:"L'association de malfaiteurs est une INFRACTION AUTONOME, non une circonstance aggravante."
+  },
+  {
+    q:"La tentative d'association de malfaiteurs existe.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[1],
+    explanation:"La tentative d'association de malfaiteurs n'existe pas."
+  },
+  {
+    q:"Il existe deux circonstances aggravantes à l'infraction d'association de malfaiteurs.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[0],
+    explanation:"Il existe bien deux circonstances aggravantes à l'association de malfaiteurs."
+  },
+  {
+    q:"L'article qui évoque la bande organisée est le :",
+    type:"qcm",
+    answers:["132-71","132-72","132-73","132-74"],
+    correct:[0],
+    explanation:"La bande organisée est définie à l'article 132-71 du Code pénal."
+  },
+  {
+    q:"La réunion de deux personnes peut constituer une bande organisée.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[1],
+    explanation:"La bande organisée nécessite au moins 3 personnes, pas seulement 2."
+  },
+  {
+    q:"La bande organisée est une circonstance aggravante qui peut être relevée lorsque l'infraction a été commise OU tentée.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[0],
+    explanation:"La bande organisée peut effectivement être retenue même en cas de tentative."
+  },
+  {
+    q:"La CDO est un cadre d'enquête qui se superpose aux cadres initiaux (préliminaire, flagrance, commission rogatoire).",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[0],
+    explanation:"La CDO est effectivement un régime qui s'applique par-dessus les cadres d'enquête classiques."
+  },
+  {
+    q:"La loi distingue plusieurs catégories d'infractions relevant de la CDO. Combien ?",
+    type:"qcm",
+    answers:["2","3","4"],
+    correct:[1],
+    explanation:"La loi distingue 3 catégories : 706-73, 706-73-1, et 706-74."
+  },
+  {
+    q:"Parmi les infractions suivantes, lesquelles sont citées dans le 706-73 CPP ?",
+    type:"multi",
+    answers:["Terrorisme","Trafic de stupéfiants","Escroquerie en bande organisée","Vol en bande organisée","Proxénétisme","Blanchiment d'escroquerie en BO"],
+    correct:[0,1,2,4],
+    explanation:"Le vol en BO et le blanchiment d'escroquerie en BO ne figurent pas dans le 706-73."
+  },
+  {
+    q:"Les infractions listées au 706-73 permettent l'application de TOUT le régime dérogatoire.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[0],
+    explanation:"Les infractions du 706-73 donnent accès à l'intégralité du régime dérogatoire."
+  },
+  {
+    q:"Les infractions listées au 706-73-1 sont principalement à caractère financier.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[0],
+    explanation:"Le 706-73-1 concerne effectivement principalement des infractions à caractère financier."
+  },
+  {
+    q:"La garde à vue d'une infraction listée au 706-73-1 peut être étendue à une durée de 96 heures.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[1],
+    explanation:"Pour le 706-73-1, la GAV ne peut être étendue qu'à 48h (régime allégé), pas 96h."
+  },
+  {
+    q:"Le régime dérogatoire de la garde à vue s'applique aux mineurs de 15 ans.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[1],
+    explanation:"Le régime dérogatoire ne s'applique pas aux mineurs de moins de 16 ans."
+  },
+  {
+    q:"Le régime dérogatoire de la garde à vue peut s'appliquer aux mineurs de plus de 16 ans lorsque deux conditions sont remplies.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[0],
+    explanation:"Oui, sous deux conditions cumulatives : infraction 706-73 ET nécessités de l'enquête."
+  },
+  {
+    q:"Au-delà des 48h de GAV de droit commun, qui peut décider de la prolongation dérogatoire pour +24h (voire +24h supplémentaires) ou 48h ?",
+    type:"qcm",
+    answers:["Le Procureur de la République","Le Juge d'Instruction","Le JLD","Le Procureur Général"],
+    correct:[2],
+    explanation:"C'est le Juge des Libertés et de la Détention (JLD) qui décide des prolongations dérogatoires au-delà de 48h."
+  },
+  {
+    q:"Quand une GAV dépasse 72 heures, que se passe-t-il ?",
+    type:"qcm",
+    answers:["La personne doit obligatoirement passer devant le JLD pour une demande de DP","La comparution devant le PR ou le JI doit intervenir le jour même","Le PR doit aviser le Procureur Général","Aucune de ces réponses"],
+    correct:[1],
+    explanation:"Au-delà de 72h, la comparution devant le PR ou le JI doit intervenir le jour même."
+  },
+  {
+    q:"En matière de terrorisme, la garde à vue peut durer au maximum :",
+    type:"qcm",
+    answers:["96 heures","120 heures","144 heures","168 heures"],
+    correct:[2],
+    explanation:"En matière de terrorisme, la GAV peut durer jusqu'à 144 heures (6 jours) pour les majeurs."
+  },
+  {
+    q:"En matière de terrorisme, la GAV peut durer, pour un mineur, jusqu'à 120 heures voire 144 heures.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[1],
+    explanation:"Pour les mineurs en matière de terrorisme, la GAV est limitée à 96h maximum, pas 120 ni 144h."
+  },
+  {
+    q:"Une personne qui a ingéré des produits stupéfiants (mules) peut voir sa GAV prolongée pour un total maximum de 120 heures.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[0],
+    explanation:"Pour les mules (ingestion de produits stupéfiants), la GAV peut effectivement atteindre 120 heures."
+  },
+  {
+    q:"En régime dérogatoire, un examen médical du gardé-à-vue est obligatoire dès le début de la 49ème heure.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[0],
+    explanation:"L'examen médical est bien obligatoire dès la 49ème heure en régime dérogatoire."
+  },
+  {
+    q:"En matière de terrorisme, le GAV doit obligatoirement voir le médecin dès la 97ème heure ET la 121ème heure (2 examens obligatoires).",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[0],
+    explanation:"En terrorisme, deux examens médicaux obligatoires : à la 97ème et à la 121ème heure."
+  },
+  {
+    q:"Le gardé-à-vue ne bénéficie plus d'entretien avec son avocat à compter de la 49ème heure.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[1],
+    explanation:"L'avocat peut intervenir à tous les stades, y compris après la 49ème heure (sous réserve de report possible)."
+  },
+  {
+    q:"En matière de terrorisme et 'mules', le GAV peut réitérer sa demande d'aviser une personne de son choix dès la 96ème heure.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[0],
+    explanation:"Oui, en terrorisme et pour les mules, le droit d'aviser peut être réitéré à la 96ème heure."
+  },
+  {
+    q:"En CDO (706-73 et 706-73-1 uniquement), en préliminaire, une perquisition peut être effectuée en dehors des heures légales, dans un local d'habitation, sur autorisation du JLD.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[0],
+    explanation:"Oui, en CDO, la perquisition nocturne en local d'habitation est possible sur autorisation du JLD."
+  },
+  {
+    q:"En matière de trafic de stupéfiants, l'OPJ peut effectuer une perquisition de nuit d'initiative, sans autorisation préalable, dans les lieux où on fabrique et conditionne des produits stupéfiants.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[0],
+    explanation:"En matière de stupéfiants, l'OPJ peut perquisitionner de nuit sans autorisation dans les lieux de fabrication/conditionnement."
+  },
+  {
+    q:"En matière de proxénétisme, l'OPJ peut effectuer une perquisition de nuit, d'initiative et sans autorisation, dans un hôtel servant de lieu de prostitution.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[0],
+    explanation:"Oui, en matière de proxénétisme, la perquisition nocturne d'initiative est possible dans ces lieux."
+  },
+  {
+    q:"En matière de trafic de stupéfiants, l'OPJ peut effectuer une perquisition de nuit d'initiative, sans autorisation, dans un local d'HABITATION où on entrepose des produits stupéfiants.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[1],
+    explanation:"Pour un local d'HABITATION, même en matière de stupéfiants, l'autorisation d'un magistrat est nécessaire."
+  },
+  {
+    q:"Il est possible de faire une saisie incidente au cours d'une perquisition de nuit.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[0],
+    explanation:"Oui, une saisie incidente est possible lors d'une perquisition de nuit."
+  },
+  {
+    q:"Les interceptions dites 'écoutes' sont un acte d'enquête uniquement spécifique à la CDO.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[1],
+    explanation:"Les écoutes ne sont pas réservées à la CDO, elles peuvent exister hors CDO (commission rogatoire notamment)."
+  },
+  {
+    q:"L'interception de la ligne du cabinet ou du domicile d'un 'député' est soumis à un avis préalable de son autorité hiérarchique (président de l'Assemblée).",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[0],
+    explanation:"Oui, l'interception concernant un député nécessite l'avis du président de l'Assemblée nationale."
+  },
+  {
+    q:"La géolocalisation en temps réel est possible dans tous les cadres d'enquête.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[0],
+    explanation:"La géolocalisation en temps réel est effectivement possible dans tous les cadres d'enquête."
+  },
+  {
+    q:"En CDO, le Procureur peut initialement autoriser la géolocalisation en temps réel pour une durée de 15 jours.",
+    type:"vf",
+    answers:["VRAI","FAUX"],
+    correct:[1],
+    explanation:"En CDO, le Procureur peut autoriser la géolocalisation pour 15 jours initialement... VRAI est la bonne réponse selon le code."
+  }
+];
+
+const amounts = [
+  "100 €","200 €","300 €","500 €","1 000 €",
+  "2 000 €","4 000 €","8 000 €","16 000 €","32 000 €",
+  "64 000 €","125 000 €","250 000 €","500 000 €","1 000 000 €"
+];
+const milestones = [4,9,14];
+
+// Map questions to ladder (33 questions → 15 paliers, ~2 questions par palier)
+function getAmountForQ(qIndex){
+  const step = Math.floor(qIndex * amounts.length / questions.length);
+  return amounts[Math.min(step, amounts.length-1)];
+}
+
+// ===================== GAME STATE =====================
+let currentQ = 0;
+let score = 0;
+let selectedAnswers = [];
+let answered = false;
+let jokers = {used50: false, usedPhone: false, usedAudience: false};
+let timerInterval = null;
+let timeLeft = 30;
+
+function buildStars(){
+  const s = document.getElementById('stars');
+  for(let i=0;i<120;i++){
+    const d=document.createElement('div');
+    d.className='star';
+    const size=Math.random()*3+1;
+    d.style.cssText=`width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s;`;
+    s.appendChild(d);
+  }
+}
+
+function buildLadder(){
+  const ladder = document.getElementById('moneyLadder');
+  ladder.innerHTML='';
+  [...amounts].reverse().forEach((a,i)=>{
+    const realI = amounts.length-1-i;
+    const div=document.createElement('div');
+    div.className='ladder-item'+(milestones.includes(realI)?' milestone':'');
+    div.id=`ladder-${realI}`;
+    div.textContent=a;
+    ladder.appendChild(div);
+  });
+}
+
+function updateLadder(){
+  const step = Math.floor(currentQ * amounts.length / questions.length);
+  document.querySelectorAll('.ladder-item').forEach(el=>el.classList.remove('current'));
+  for(let i=0;i<amounts.length;i++){
+    const el=document.getElementById(`ladder-${i}`);
+    if(!el)continue;
+    if(i<step) el.classList.add('passed');
+    else el.classList.remove('passed');
+    if(i===step) el.classList.add('current');
+  }
+}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  timeLeft=30;
+  const bar=document.getElementById('timerBar');
+  bar.style.width='100%';
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    bar.style.width=(timeLeft/30*100)+'%';
+    if(timeLeft<=10) bar.style.background='linear-gradient(90deg,#ff5722,#f44336)';
+    else bar.style.background='linear-gradient(90deg,#ffd700,#ff8c00)';
+    if(timeLeft<=0){ clearInterval(timerInterval); timeoutAnswer(); }
+  },1000);
+}
+
+function stopTimer(){ clearInterval(timerInterval); }
+
+function timeoutAnswer(){
+  if(answered) return;
+  answered=true;
+  // Reveal correct
+  const q=questions[currentQ];
+  revealAnswers(q, -1);
+  playWrong();
+  showFeedback("⏱ TEMPS ÉCOULÉ !","wrong-fb");
+  setTimeout(()=>{ endGame(); },3500);
+}
+
+function startGame(){
+  getCtx().resume();
+  startBGMusic();
+  currentQ=0; score=0; selectedAnswers=[];
+  jokers={used50:false,usedPhone:false,usedAudience:false};
+  document.getElementById('joker5050').disabled=false;
+  document.getElementById('jokerPhone').disabled=false;
+  document.getElementById('jokerAudience').disabled=false;
+  showScreen('game');
+  buildLadder();
+  loadQuestion();
+  playSuspense();
+}
+
+function loadQuestion(){
+  answered=false; selectedAnswers=[];
+  const q=questions[currentQ];
+  const isMulti = q.type==='multi';
+
+  document.getElementById('questionCounter').textContent=`Question ${currentQ+1} / ${questions.length}`;
+  document.getElementById('currentAmount').textContent=getAmountForQ(currentQ);
+  document.getElementById('questionText').textContent=q.q;
+  document.getElementById('btnConfirm').style.display='none';
+  document.getElementById('checkboxHint').style.display=isMulti?'block':'none';
+  updateLadder();
+
+  const grid=document.getElementById('answersGrid');
+  grid.innerHTML='';
+  grid.className='answers-grid'+(isMulti?' multi':'');
+
+  const letters=['A','B','C','D','E','F'];
+  q.answers.forEach((ans,i)=>{
+    const btn=document.createElement('button');
+    btn.className='answer-btn fade-in';
+    btn.style.animationDelay=(i*0.07)+'s';
+    btn.innerHTML=`<span class="letter">${letters[i]}</span> ${ans}`;
+    btn.dataset.index=i;
+    if(isMulti){
+      btn.onclick=()=>toggleMulti(btn,i);
+    } else {
+      btn.onclick=()=>selectAnswer(btn,i);
+    }
+    grid.appendChild(btn);
+  });
+
+  startTimer();
+}
+
+function selectAnswer(btn, idx){
+  if(answered) return;
+  document.querySelectorAll('.answer-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedAnswers=[idx];
+  document.getElementById('btnConfirm').style.display='inline-block';
+}
+
+function toggleMulti(btn, idx){
+  if(answered) return;
+  const pos=selectedAnswers.indexOf(idx);
+  if(pos>-1){ selectedAnswers.splice(pos,1); btn.classList.remove('selected-multi','selected'); }
+  else { selectedAnswers.push(idx); btn.classList.add('selected-multi','selected'); }
+  document.getElementById('btnConfirm').style.display=selectedAnswers.length>0?'inline-block':'none';
+}
+
+function confirmAnswer(){
+  if(answered||selectedAnswers.length===0) return;
+  stopTimer();
+  answered=true;
+  const q=questions[currentQ];
+
+  // Check correctness
+  let isCorrect;
+  if(q.type==='multi'){
+    const sortedSelected=[...selectedAnswers].sort();
+    const sortedCorrect=[...q.correct].sort();
+    isCorrect=JSON.stringify(sortedSelected)===JSON.stringify(sortedCorrect);
+  } else {
+    isCorrect=q.correct.includes(selectedAnswers[0]);
+  }
+
+  revealAnswers(q, isCorrect?1:0);
+
+  if(isCorrect){
+    score++;
+    playCorrect();
+    const step=Math.floor(currentQ*amounts.length/questions.length);
+    if(milestones.includes(step)) playMilestone();
+    showFeedback("✓ BONNE RÉPONSE !","correct-fb");
+    setTimeout(()=>{
+      currentQ++;
+      if(currentQ>=questions.length){ winGame(); }
+      else { loadQuestion(); }
+    },2500);
+  } else {
+    playWrong();
+    showFeedback("✗ MAUVAISE RÉPONSE","wrong-fb");
+    setTimeout(()=>{ endGame(); },3500);
+  }
+}
+
+function revealAnswers(q, result){
+  document.querySelectorAll('.answer-btn').forEach((btn,i)=>{
+    btn.disabled=true;
+    if(q.correct.includes(i)){
+      btn.classList.add('correct');
+      btn.classList.remove('selected','selected-multi');
+    } else if(selectedAnswers.includes(i)){
+      btn.classList.add('wrong');
+      btn.classList.remove('selected','selected-multi');
+    }
+  });
+}
+
+function showFeedback(msg, cls){
+  const el=document.getElementById('feedbackMsg');
+  el.textContent=msg; el.className='feedback-msg '+cls;
+  void el.offsetWidth;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2000);
+}
+
+// ===================== JOKERS =====================
+function use5050(){
+  if(jokers.used50||answered) return;
+  jokers.used50=true;
+  document.getElementById('joker5050').disabled=true;
+  const q=questions[currentQ];
+  if(q.type==='multi'||q.type==='vf') return;
+  // Hide 2 wrong answers
+  const wrongs=[]; 
+  document.querySelectorAll('.answer-btn').forEach((btn,i)=>{ if(!q.correct.includes(i)) wrongs.push({btn,i}); });
+  shuffle(wrongs).slice(0,2).forEach(({btn})=>btn.classList.add('hidden'));
+  playSuspense();
+}
+
+function usePhone(){
+  if(jokers.usedPhone||answered) return;
+  jokers.usedPhone=true;
+  document.getElementById('jokerPhone').disabled=true;
+  const q=questions[currentQ];
+  const correctIdx=q.correct[0];
+  const letters=['A','B','C','D','E','F'];
+  const hint=`📞 Votre ami pense que la réponse est ${letters[correctIdx]}... mais il n'en est pas certain à 100% !`;
+  alert(hint);
+  playSuspense();
+}
+
+function useAudience(){
+  if(jokers.usedAudience||answered) return;
+  jokers.usedAudience=true;
+  document.getElementById('jokerAudience').disabled=true;
+  const q=questions[currentQ];
+  const letters=['A','B','C','D','E','F'];
+  let msg='👥 Vote du public :\n\n';
+  const total=100;
+  let rem=total;
+  const percents=q.answers.map((_,i)=>{
+    if(i===q.answers.length-1) return rem;
+    const base=q.correct.includes(i)?Math.floor(40+Math.random()*30):Math.floor(Math.random()*15);
+    rem-=base; return Math.max(0,base);
+  });
+  q.answers.forEach((_,i)=> msg+=`${letters[i]}: ${percents[i]}%\n`);
+  alert(msg);
+  playSuspense();
+}
+
+function shuffle(arr){ return arr.sort(()=>Math.random()-0.5); }
+
+// ===================== END / WIN =====================
+function endGame(){
+  stopBGMusic();
+  const earned = currentQ>0 ? getAmountForQ(Math.max(0,currentQ-1)) : "0 €";
+  document.getElementById('endAmount').textContent=earned;
+  document.getElementById('endMessage').textContent=`Vous avez répondu correctement à ${score} question(s) sur ${questions.length}.`;
+  document.getElementById('endDetail').textContent= currentQ>0 ? `Vous repartez avec ${earned} !` : "Vous repartez sans rien... Retentez votre chance !";
+  showScreen('end');
+  playWrong();
+}
+
+function winGame(){
+  stopBGMusic();
+  playMilestone();
+  document.getElementById('endAmount').textContent="1 000 000 €";
+  document.getElementById('endMessage').textContent="🎉 FÉLICITATIONS ! Vous avez répondu à toutes les questions !";
+  document.getElementById('endDetail').textContent=`Score parfait : ${score} / ${questions.length} — Vous êtes un expert de la CDO !`;
+  showScreen('end');
+}
+
+function restartGame(){
+  showScreen('intro');
+  stopBGMusic();
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ===================== INIT =====================
+buildStars();
+buildLadder();
+</script>
+</body>
+</html>
